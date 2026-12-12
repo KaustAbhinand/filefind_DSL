@@ -1,12 +1,7 @@
 # FILEFIND - A Custom DSL - Version 1.0
 
 A custom Domain Specific Language (DSL) used to retrieve files on the computer.
-
-## Overview
-
-- Follows a simple, SQL-like syntax
-- Search for files by extension, size, created date, and date modified
-- Supports `recently` keyword — defaults to files from the last 15 days
+**Record time:** 56000 files scanned in 1 second! (A full system scan from C:\, which amounted upto 1.3 million files took 23 seconds!)
 
 ## Sample Query
 
