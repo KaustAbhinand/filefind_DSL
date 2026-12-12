@@ -16,8 +16,8 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
-import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 
 @Command(
         name = "filefind",
@@ -51,6 +51,12 @@ public class FileFindCommand implements Callable<Integer> {
             description = "Print only the number of matching files instead of listing each path."
     )
     private boolean countOnly;
+
+    @Option(
+            names = "--include-hidden",
+            description = "Also include the hidden folders in the search - AppData, node_modules, git."
+    )
+    private boolean includeHidden;
 
     public static void main(String[] args) {
         printBanner();
@@ -101,13 +107,13 @@ public class FileFindCommand implements Callable<Integer> {
             }
 
             if (countOnly) {
-                long count = Executor.execute(searchPath, filename, filter, hit -> {
-                });
+                long count = Executor.execute(searchPath, filename, filter, hit -> {}, includeHidden);
                 System.out.println(count + " file(s) matched.");
                 return 0;
             }
 
-            long count = Executor.execute(searchPath, filename, filter, System.out::println);
+            Consumer<String> onMatch = System.out::println;
+            long count = Executor.execute(searchPath, filename, filter, onMatch, includeHidden);
 
             System.out.println();
             if (count == 0) {
@@ -116,8 +122,7 @@ public class FileFindCommand implements Callable<Integer> {
                 System.out.println(count + " file(s) matched.");
             }
             return 0;
-        }
-        catch (RecognitionException e) {
+        } catch (RecognitionException e) {
             throw new RuntimeException(e);
         }
     }
